@@ -2,8 +2,8 @@
 #include <winver.h>
 
 1 VERSIONINFO
-FILEVERSION 1,1,3,0
-PRODUCTVERSION 1,1,3,0
+FILEVERSION 1,1,4,0
+PRODUCTVERSION 1,1,4,0
 FILEOS 0x40004L
 FILETYPE VFT_DLL
 BEGIN
@@ -14,8 +14,8 @@ BEGIN
       VALUE "CompanyName", "higesho"
       VALUE "ProductName", "ウィザードリィ7 日本語化パッチ（非公式）"
       VALUE "FileDescription", "ウィザードリィ7 日本語化パッチ（非公式）"
-      VALUE "FileVersion", "1.1.3.0"
-      VALUE "ProductVersion", "1.1.3"
+      VALUE "FileVersion", "1.1.4.0"
+      VALUE "ProductVersion", "1.1.4"
       VALUE "InternalName", "Wizardry7_JP"
       VALUE "OriginalFilename", "wing32.dll"
       VALUE "Comments", "https://higesho.github.io/wiz-ja/wiz7/"

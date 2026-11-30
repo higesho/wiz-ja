@@ -1037,22 +1037,26 @@ static void __cdecl hk_wrap(char *s)
 
 static const unsigned char PROLOGUE_GSPLIT[] = {0x55, 0x8B, 0xEC, 0x83, 0xEC, 0x08, 0x53, 0x56, 0x57};
 
-/* 語頭の制御記号の長さ (0x47b210 が処理する分。~ は次の 1 文字が引数) */
-static int gold_ctrl_len(const unsigned char *w)
+/* 語頭の制御記号の長さ (ctrls に含まれる記号の連続。~ は次の 1 文字が引数) */
+static int ctrl_len(const unsigned char *w, const char *ctrls)
 {
     int n = 0;
-    while (w[n] && strchr("!%&]@#~", w[n])) {
+    while (w[n] && strchr(ctrls, w[n])) {
         if (w[n] == '~' && w[n + 1]) n += 2;
         else n++;
     }
     return n;
 }
 
-static void __cdecl hk_gold_split(char *msg)
+typedef void (__cdecl *str_fn)(char *);
+
+/* メッセージを hk_wrap と同じ単位で行に詰める (物語と読み物で共通)。
+ * add_word: 元の「語を足す」関数 (語頭の制御記号を処理し、幅を超えたら描いてから足す)
+ * draw_line: 行を描いて空にする関数、line: 組み立て中の行、width: 行の幅 (論理px)
+ * one_ctrl: 元の add_word が語頭の 1 記号しか処理しないときは 1 (記号を 1 つずつ渡す) */
+static void split_units(char *msg, str_fn add_word, str_fn draw_line, char *line,
+                        int width, const char *ctrls, int one_ctrl, int track_sign)
 {
-    typedef void (__cdecl *str_fn)(char *);
-    str_fn add_word = P(str_fn, A_GOLD_WORD), draw_line = P(str_fn, A_GOLD_FLUSH);
-    char *line = P(char *, A_GOLD_LINE);
     const unsigned char *p = (const unsigned char *)msg;
     char unit[256], tmp[512];
     int space_before = 1;   /* メッセージの境目は空白扱い (元の処理と同じ) */
@@ -1062,24 +1066,26 @@ static void __cdecl hk_gold_split(char *msg)
         int c;
         if (*P(short *, A_GAME_STATE) == 3) return;
         if (*p == ' ') { space_before = 1; p++; continue; }
-        c = gold_ctrl_len(w);
+        c = ctrl_len(w, ctrls);
         if (c) {
             /* 制御記号だけを元の関数に渡す。最後に空の語を足すとき行末に空白が付くので取る */
-            size_t before = strlen(line), n;
-            memcpy(unit, w, c);
-            unit[c] = 0;
-            {
-                int i;
+            int i, k = one_ctrl ? 1 : c;
+            if (track_sign) {
                 for (i = 0; i < c; i++) {
-                    if (unit[i] == '~') { i++; continue; }
-                    if (unit[i] == '#') g_sign = 1;
-                    else if (unit[i] == ']' || unit[i] == '@') g_sign = 0;
+                    if (w[i] == '~') { i++; continue; }
+                    if (w[i] == '#') g_sign = 1;
+                    else if (w[i] == ']' || w[i] == '@') g_sign = 0;
                 }
             }
-            add_word(unit);
-            if (*P(short *, A_GAME_STATE) == 3) return;
-            n = strlen(line);
-            if (n == before + 1 && line[n - 1] == ' ') line[n - 1] = 0;
+            for (i = 0; i < c; i += k) {
+                size_t before = strlen(line), n;
+                memcpy(unit, w + i, k);
+                unit[k] = 0;
+                add_word(unit);
+                if (*P(short *, A_GAME_STATE) == 3) return;
+                n = strlen(line);
+                if (n == before + 1 && line[n - 1] == ' ') line[n - 1] = 0;
+            }
             w += c;
         }
         while (w < we) {
@@ -1093,7 +1099,7 @@ static void __cdecl hk_gold_split(char *msg)
             if (tmp[0] && space_before && !(ends_jp(tmp) && jp_code_at((unsigned char *)unit) >= 0))
                 strcat(tmp, " ");
             strcat(tmp, unit);
-            if (line[0] && hk_text_width(tmp, 2) > GOLD_WIDTH) {
+            if (line[0] && hk_text_width(tmp, 2) > width) {
                 draw_line(line);          /* line を描いて空にする */
                 if (*P(short *, A_GAME_STATE) == 3) return;
                 strcpy(line, unit);
@@ -1105,6 +1111,35 @@ static void __cdecl hk_gold_split(char *msg)
         }
         p = we;
     }
+}
+
+static void __cdecl hk_gold_split(char *msg)
+{
+    split_units(msg, P(str_fn, A_GOLD_WORD), P(str_fn, A_GOLD_FLUSH), P(char *, A_GOLD_LINE),
+                GOLD_WIDTH, "!%&]@#~", 0, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* 読み物 (羊皮紙・手紙などの品物を「使う」) の表示                          */
+/*  0x444286 → 0x4455e8: 品物の記録 +0x26 の番号から 1 件ずつ取得して    */
+/*  0x44168c に渡す。0x44168c は空白で語に分けて 0x441580 へ。             */
+/*  0x441580: 語頭の ! (改行) と @ (改行してクリック待ち) を処理し、行     */
+/*            0x4b6130 に空白でつなぐ。幅 0xa8 を超えたら 0x44145e で描く。 */
+/*  0x44145e: x=0x54 を中心に中央寄せ、y=0x70+12*行。6 行で改ページ。      */
+/*  日本語は空白が無く 1 メッセージが 1 語になり、折り返されずに枠から     */
+/*  はみ出していたので、0x44168c を置き換えて物語と同じ単位で行に詰める。  */
+/* ------------------------------------------------------------------ */
+#define A_READ_SPLIT 0x44168c  /* void split_words(char *msg) */
+#define A_READ_WORD  0x441580  /* void add_word(char *word) */
+#define A_READ_FLUSH 0x44145e  /* void draw_line(char *line) */
+/* 元の幅は 0xa8。全角 14 字 (168) ちょうどの行は x=0 から描かれ、改ページで左端の 1 列が
+ * 消えずに残るので、4 狭めて x>=2 に収める (全角は 1 行 13 字まで) */
+#define READ_WIDTH   (0xa8 - 4)
+
+static void __cdecl hk_read_split(char *msg)
+{
+    split_units(msg, P(str_fn, A_READ_WORD), P(str_fn, A_READ_FLUSH), P(char *, A_GOLD_LINE),
+                READ_WIDTH, "!@", 1, 0);
 }
 
 /* 看板の行を少し上へ (0x47b7a6 の setpos 0x426e11 の呼び出しを差し替え)。
@@ -1806,6 +1841,10 @@ static BOOL install_hooks(void)
             logf("draw_line setpos: unexpected code, not hooked");
     } else
         logf("gold split_words: unexpected code, not hooked");
+    if (!memcmp(P(unsigned char *, A_READ_SPLIT), PROLOGUE_GSPLIT, sizeof PROLOGUE_GSPLIT))
+        write_jmp(P(unsigned char *, A_READ_SPLIT), hk_read_split);
+    else
+        logf("read split_words: unexpected code, not hooked");
     {
         int i, ok = 0, n = sizeof STRLEN_SITES / sizeof STRLEN_SITES[0];
         for (i = 0; i < n; i++) {
@@ -1870,16 +1909,37 @@ static void save_shot(void)
     logf("saved %s", path);
 }
 
+/* デバッグ: jpmod\give.req (中身は品物の番号) で、パーティ 1 人目の持ち物の 1 枠目の品物を
+ * 書き換える (メモリ上だけ。0x4adee0 + 584*人 + 12*枠 の先頭 word が品物の番号) */
+#define A_PARTY_ITEMS 0x4adee0
+static void give_item(const char *req)
+{
+    FILE *f = fopen(req, "r");
+    int id = 0, i;
+    unsigned char *p = P(unsigned char *, A_PARTY_ITEMS);
+    char hex[200];
+    if (f) { if (fscanf(f, "%d", &id) != 1) id = 0; fclose(f); }
+    for (i = 0; i < 60; i++) sprintf(hex + i * 3, "%02x ", p[i]);
+    logf("items before: %s", hex);
+    if (id > 0) *(short *)p = (short)id;
+    logf("give item %d", id);
+}
+
 static DWORD WINAPI debug_thread(LPVOID arg)
 {
-    char req[MAX_PATH];
+    char req[MAX_PATH], give[MAX_PATH];
     (void)arg;
     _snprintf(req, MAX_PATH, "%sshot.req", g_dir);
+    _snprintf(give, MAX_PATH, "%sgive.req", g_dir);
     for (;;) {
         Sleep(150);
         if ((GetAsyncKeyState(VK_F12) & 1) || GetFileAttributesA(req) != INVALID_FILE_ATTRIBUTES) {
             DeleteFileA(req);
             save_shot();
+        }
+        if (GetFileAttributesA(give) != INVALID_FILE_ATTRIBUTES) {
+            give_item(give);
+            DeleteFileA(give);
         }
     }
 }
