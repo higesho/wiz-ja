@@ -31,7 +31,7 @@ SHOTS = [
     ('spell.png', '呪文', '呪文の画面'),
 ]
 
-RELEASE7 = REPO + '/releases/tag/wiz7-v1.1.3'
+RELEASE7 = REPO + '/releases/tag/wiz7-v1.1.4'
 ZIP7 = 'Wizardry7_JP.zip'
 SHOTS7 = [
     ('title.png', 'タイトル画面', 'ウィザードリィ7 のタイトル画面'),
