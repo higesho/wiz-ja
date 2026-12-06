@@ -63,10 +63,13 @@ def is_keyword(t):
     """会話で入力語と照合するキーワード見出し (英語のまま残す)。
     例: !NEW CITY@  {1f}OUR PARTY@  "GUILD%  BARLONE^0'  {02}NO/{03}YE/{03}SURE/"""
     raw = re.sub(r"\{..\}", "", t)
-    if re.search(r"[a-z]", raw) or not re.search(r"[A-Z]", raw) or len(raw) > 40:
+    if re.search(r"[a-z]", raw) or not re.search(r"[A-Z]", raw):
         return False
+    # 答えの一覧 ({02}合言葉/{03}…/) は長くても照合に使う (18535 の合言葉、27455 の端末の装置名)
     if t.startswith("{") and "/" in raw:
         return True
+    if len(raw) > 40:
+        return False
     if re.search(r"[A-Z0-9'.)]\s*[@%]$", t):
         return True
     if re.search(r"\^\d", t):

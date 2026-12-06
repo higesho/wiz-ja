@@ -77,6 +77,7 @@ DIONYSCEUS	ディオニセウス	34
 DIVINE LIGHT	神聖なる光,神の光	8
 DIVINE PLAN	神の計画	3
 DOMAIN	ゴーン領,領	7
+DOMINA	ドミナ	14
 DON BARLONE	ドン・バルローネ	6
 DRAGON	竜	21
 DREAM	夢	5
@@ -111,7 +112,7 @@ GROMO	グロモ	6
 GRUNTWRAPPER	グラントラッパー	5
 GUIDANCE	導き	1
 GUILD	ギルド	8
-H'JENN-RA	ジェンラ	40
+H'JENN-RA	ジェンラ	39
 HEADQUARTER		0
 HEAL	治癒,癒し,癒え	3
 HECTOR	ヘクター	3
@@ -141,7 +142,7 @@ KUI'SA-KA	クイ＝サ＝カ	6
 KYMAS TURAN	キーマス・トゥラン	14
 LEGACY	遺産	4
 LETTER	手紙,文字	7
-LEWARX	ルワークス	29
+LEWARX	ルワークス	28
 LIBRARY	図書館	6
 LITTLE	小さな,ほとんど,やや	45
 LIVING DEAD	生ける屍	1
@@ -176,12 +177,13 @@ OTHERS		19
 OUR PARTY	我がパーティ	1
 PALACE	宮殿	9
 PALUKE	パルーク	4
-PHOONZANG	フーンザン	7
+PHOONZANG	フーンザン	6
 PIT	穴	30
 PLAN	神の計画,計画	5
 POTION	ポーション	8
 POWDER	火薬,粉	6
 PRESERVATION	保存の殿堂,殿堂	6
+PRIMARY ENTRY	主要入口	2
 PRISONER		0
 PROFESSOR	教授	1
 PROPHECY	予言	17
@@ -218,10 +220,13 @@ SEA	海	32
 SEA MONSTER		0
 SEA OF SORROW		0
 SECRET SCHOOL	秘密の学派,秘密の学校	3
+SECURITY CELL	保安房	3
 SHIP	黒い船,船	67
-SHRITIS	シュリティス	44
+SHRITIS	シュリティス	43
 SIGN	看板,兆し,印	14
 SKILL	技能	5
+SLAY NOT HE THAT CANNOT HEAR	聞く耳を持たぬ者を殺してはならぬ,耳なき者を殺めるなかれ,耳なき者を殺めるでない	3
+SLAY NOT HE WHO CANNOT HEAR		0
 SLED	そり	3
 SLEEP	睡眠,眠り	2
 SOGHEIM	ソゲイム	1
@@ -250,6 +255,7 @@ SWORD	剣	21
 T'RANG	トラン	161
 TEA	茶	6
 TEMPLE	神殿	27
+TERMINAL CPU	端末CPU	2
 THE DANE	デイン人,デイン	6
 THE PROPHECY	予言	13
 THE TRIAL	同胞団の試練,試練	3
@@ -284,4 +290,4 @@ WORD	合言葉,死の言葉,教え	35
 WUNDERLAND	ヴンダーラント	1
 XANDASA	ザンダサ	1
 XHENG	ゼン・シェン	10
-YAMO	ヤモ	32
+YAMO	ヤモ	31
