@@ -24,7 +24,7 @@
  "NPC SCRIPTS/NPC_ORBITTRACK.NSF@29a3": "空域スキャン実行中. . .\n 現在の追跡座標を表示せよ。",
  "NPC SCRIPTS/NPC_ORBITTRACK.NSF@2a54": "呼出: ナーギスト……追跡\n 追跡: 141:24 2X:4Y:10Z、ドミナス\n 呼出: IUF ガリオン……追跡\n 追跡: 141:25 ギガス山 - 着陸済み\n 呼出: 黒い船……追跡\n 追跡: 発信源で追跡妨害",
  "NPC SCRIPTS/NPC_ORBITTRACK.NSF@2c49": "HLL軌道追跡コンピュータ。以下の操作が可能です……",
- "NPC SCRIPTS/NPC_ORBITTRACK.NSF@2d46": "追跡........呼出名で船舶を追跡\n 算出....軌道座標を算出\n 終了",
+ "NPC SCRIPTS/NPC_ORBITTRACK.NSF@2d46": "TRACK........呼出名で船舶を追跡\n CALCULATE....軌道座標を算出\n EXIT",
  "NPC SCRIPTS/NPC_ORBITTRACK.NSF@2e9f": "呼出名を入力せよ。メインメニューへはEXITと入力:",
  "NPC SCRIPTS/NPC_ORBITTRACK.NSF@32b2": "呼出: IUF ガリオン……追跡\n 追跡: 141:25 ギガス山 - 着陸済み",
  "NPC SCRIPTS/NPC_ORBITTRACK.NSF@338b": "呼出: ナーギスト……追跡\n 追跡: 141:24 2X:4Y:10Z、ドミナス",
