@@ -14,7 +14,7 @@ SITE = os.path.join(ROOT, 'site')
 
 BASE = 'https://higesho.github.io/wiz-ja/'
 REPO = 'https://github.com/higesho/wiz-ja'
-RELEASE = REPO + '/releases/tag/wiz6-v1.1.2'
+RELEASE = REPO + '/releases/tag/wiz6-v1.1.3'
 TOOLS = REPO + '/releases/tag/tools-v1.1'   # 地図ツール・顔グラエディタ（6・7、オプション）
 ZIP = 'Wizardry6_JP.zip'
 
